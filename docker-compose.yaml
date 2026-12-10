@@ -71,11 +71,28 @@ services:
       start_period: 5s
     restart: always
 
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      QUALITE_AIR_DB_USER: ${QUALITE_AIR_DB_USER}
+      QUALITE_AIR_DB_PASSWORD: ${QUALITE_AIR_DB_PASSWORD}
+    volumes:
+      - grafana-volume:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres-qualite-air:
+        condition: service_healthy
+    restart: always
+
   airflow-apiserver:
     <<: *airflow-common
     command: api-server
     ports:
-      - "8080:8080"
+      - "8086:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
       interval: 30s
@@ -156,3 +173,4 @@ services:
 volumes:
   postgres-db-volume:
   qualite-air-db-volume:
+  grafana-volume:

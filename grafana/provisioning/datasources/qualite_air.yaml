@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: qualite_air
+    uid: qualite_air
+    type: grafana-postgresql-datasource
+    url: postgres-qualite-air:5432
+    user: ${QUALITE_AIR_DB_USER}
+    secureJsonData:
+      password: ${QUALITE_AIR_DB_PASSWORD}
+    jsonData:
+      database: qualite_air
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: false
+    isDefault: true
+    editable: false

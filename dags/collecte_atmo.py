@@ -5,7 +5,7 @@ from airflow.decorators import dag, task
 
 @dag(
     schedule="25 * * * *",
-    start_date=datetime(2026, 12, 10),
+    start_date=datetime(2026, 12, 8),
     catchup=False,
     default_args={"retries": 3, "retry_delay": timedelta(minutes=5)},
     tags=["qualite_air"],
