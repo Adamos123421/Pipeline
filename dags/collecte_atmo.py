@@ -24,7 +24,17 @@ def collecte_atmo():
         from qualite_air.controle import verifier_retards
         return verifier_retards()
 
-    collecter() >> controler()
+    @task
+    def collecter_meteo() -> int:
+        from qualite_air.meteo import collecter_meteo
+        return collecter_meteo()
+
+    @task
+    def collecter_citoyens() -> int:
+        from qualite_air.citoyens import collecter_citoyens
+        return collecter_citoyens()
+
+    collecter() >> [controler(), collecter_meteo(), collecter_citoyens()]
 
 
 collecte_atmo()
