@@ -87,6 +87,8 @@ services:
       postgres-qualite-air:
         condition: service_healthy
     restart: always
+    GF_AUTH_ANONYMOUS_ENABLED: "true"
+    GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
 
   airflow-apiserver:
     <<: *airflow-common
