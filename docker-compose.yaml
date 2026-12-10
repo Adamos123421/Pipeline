@@ -78,6 +78,10 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      # Adresse publique de Grafana. En local, rien a regler.
+      # Sur la VM, mettre GRAFANA_ROOT_URL=https://mon-domaine.fr/grafana/ dans .env.
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3000/}
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
       QUALITE_AIR_DB_USER: ${QUALITE_AIR_DB_USER}
       QUALITE_AIR_DB_PASSWORD: ${QUALITE_AIR_DB_PASSWORD}
    
@@ -91,6 +95,24 @@ services:
         condition: service_healthy
     restart: always
    
+  # Serveur web devant Grafana : https automatique pour le domaine.
+  # Ne demarre que si COMPOSE_PROFILES=web est dans .env (sur la VM).
+  caddy:
+    image: caddy:2
+    profiles: ["web"]
+    environment:
+      DOMAINE: ${DOMAINE:-localhost}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - grafana
+    restart: always
+
   airflow-apiserver:
     <<: *airflow-common
     command: api-server
@@ -177,3 +199,5 @@ volumes:
   postgres-db-volume:
   qualite-air-db-volume:
   grafana-volume:
+  caddy-data:
+  caddy-config:
